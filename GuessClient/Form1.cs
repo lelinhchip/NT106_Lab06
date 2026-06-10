@@ -46,57 +46,133 @@ public partial class Form1 : Form
     {
         Text = "Client - Game đoán số";
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(820, 600);
+        MinimumSize = new Size(940, 660);
+        ClientSize = new Size(940, 660);
         Font = new Font("Segoe UI", 10F);
+        BackColor = Color.FromArgb(247, 250, 252);
+
+        var accent = Color.FromArgb(5, 150, 105);
+        var secondary = Color.FromArgb(14, 165, 233);
+        var ink = Color.FromArgb(15, 23, 42);
+        var muted = Color.FromArgb(100, 116, 139);
+
+        Controls.Clear();
+        var root = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 4,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty,
+            BackColor = BackColor
+        };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 104F));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 132F));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 154F));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        Controls.Add(root);
+
+        var headerPanel = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Color.FromArgb(6, 78, 59),
+            Padding = new Padding(24, 14, 24, 14)
+        };
+
+        var title = new Label
+        {
+            Text = "CLIENT ĐOÁN SỐ",
+            Dock = DockStyle.Top,
+            Height = 44,
+            ForeColor = Color.White,
+            Font = new Font("Segoe UI Semibold", 17F, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+
+        var subtitle = new Label
+        {
+            Text = "Nhập dự đoán, theo dõi phạm vi và bật tự động chơi khi cần demo nhiều client",
+            Dock = DockStyle.Fill,
+            ForeColor = Color.FromArgb(209, 250, 229),
+            Font = new Font("Segoe UI", 10F),
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+        headerPanel.Controls.Add(subtitle);
+        headerPanel.Controls.Add(title);
+        root.Controls.Add(headerPanel, 0, 0);
 
         var connectionPanel = new FlowLayoutPanel
         {
-            Dock = DockStyle.Top,
-            Height = 96,
-            Padding = new Padding(12),
+            Dock = DockStyle.Fill,
+            Padding = new Padding(24, 18, 24, 14),
             FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = true
+            WrapContents = true,
+            BackColor = Color.White
         };
 
-        connectionPanel.Controls.Add(new Label { Text = "Server", AutoSize = true, Padding = new Padding(0, 7, 4, 0) });
-        txtHost = new TextBox { Text = "127.0.0.1", Width = 130 };
+        connectionPanel.Controls.Add(CreateFieldLabel("Server"));
+        txtHost = new TextBox { Text = "127.0.0.1", Width = 150, Height = 34, BorderStyle = BorderStyle.FixedSingle };
         connectionPanel.Controls.Add(txtHost);
 
-        connectionPanel.Controls.Add(new Label { Text = "Port", AutoSize = true, Padding = new Padding(14, 7, 4, 0) });
-        nudPort = new NumericUpDown { Minimum = 1024, Maximum = 65535, Value = 5000, Width = 90 };
+        connectionPanel.Controls.Add(CreateFieldLabel("Port", 18));
+        nudPort = new NumericUpDown { Minimum = 1024, Maximum = 65535, Value = 5000, Width = 96, Height = 34 };
         connectionPanel.Controls.Add(nudPort);
 
-        connectionPanel.Controls.Add(new Label { Text = "Tên", AutoSize = true, Padding = new Padding(14, 7, 4, 0) });
-        txtName = new TextBox { Text = $"Player{Random.Shared.Next(100, 999)}", Width = 150 };
+        connectionPanel.Controls.Add(CreateFieldLabel("Tên", 18));
+        txtName = new TextBox { Text = $"Player{Random.Shared.Next(100, 999)}", Width = 160, Height = 34, BorderStyle = BorderStyle.FixedSingle };
         connectionPanel.Controls.Add(txtName);
 
-        btnConnect = new Button { Text = "Kết nối", Width = 100, Height = 32, Margin = new Padding(14, 0, 4, 0) };
+        btnConnect = new Button { Text = "Kết nối", Width = 112, Height = 38, Margin = new Padding(18, 0, 4, 0) };
+        StyleButton(btnConnect, accent, Color.White);
         btnConnect.Click += async (_, _) => await ConnectAsync();
         connectionPanel.Controls.Add(btnConnect);
 
-        connectionPanel.Controls.Add(new Label { Text = "Dự đoán", AutoSize = true, Padding = new Padding(0, 42, 4, 0) });
-        nudGuess = new NumericUpDown { Minimum = int.MinValue, Maximum = int.MaxValue, Width = 120, Margin = new Padding(0, 36, 4, 0) };
+        connectionPanel.SetFlowBreak(btnConnect, true);
+
+        connectionPanel.Controls.Add(CreateFieldLabel("Dự đoán", 0, 18));
+        nudGuess = new NumericUpDown { Minimum = int.MinValue, Maximum = int.MaxValue, Width = 130, Height = 34, Margin = new Padding(0, 16, 4, 0) };
         connectionPanel.Controls.Add(nudGuess);
 
-        btnGuess = new Button { Text = "Gửi", Width = 92, Height = 32, Enabled = false, Margin = new Padding(10, 36, 4, 0) };
+        btnGuess = new Button { Text = "Gửi", Width = 96, Height = 38, Enabled = false, Margin = new Padding(12, 14, 4, 0) };
+        StyleButton(btnGuess, secondary, Color.White);
         btnGuess.Click += async (_, _) => await SendGuessAsync((int)nudGuess.Value);
         connectionPanel.Controls.Add(btnGuess);
 
-        chkAutoPlay = new CheckBox { Text = "Tự động chơi", AutoSize = true, Margin = new Padding(14, 42, 4, 0), Enabled = false };
+        chkAutoPlay = new CheckBox
+        {
+            Text = "Tự động chơi",
+            AutoSize = true,
+            Margin = new Padding(18, 22, 4, 0),
+            Enabled = false,
+            ForeColor = ink,
+            Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold)
+        };
         connectionPanel.Controls.Add(chkAutoPlay);
 
-        lblCooldown = new Label { Text = "Có thể gửi", AutoSize = true, Padding = new Padding(14, 42, 0, 0) };
+        lblCooldown = new Label
+        {
+            Text = "Có thể gửi",
+            AutoSize = false,
+            Width = 150,
+            Height = 38,
+            Margin = new Padding(18, 14, 0, 0),
+            BackColor = Color.FromArgb(236, 253, 245),
+            ForeColor = Color.FromArgb(4, 120, 87),
+            Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleCenter
+        };
         connectionPanel.Controls.Add(lblCooldown);
 
-        Controls.Add(connectionPanel);
+        root.Controls.Add(connectionPanel, 0, 1);
 
         var infoPanel = new TableLayoutPanel
         {
-            Dock = DockStyle.Top,
-            Height = 105,
-            Padding = new Padding(12),
+            Dock = DockStyle.Fill,
+            Padding = new Padding(24, 18, 24, 14),
             ColumnCount = 2,
-            RowCount = 2
+            RowCount = 2,
+            BackColor = Color.FromArgb(247, 250, 252)
         };
         infoPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         infoPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
@@ -111,17 +187,39 @@ public partial class Form1 : Form
         infoPanel.Controls.Add(lblRange, 1, 0);
         infoPanel.Controls.Add(lblRound, 0, 1);
         infoPanel.Controls.Add(lblPlayers, 1, 1);
-        Controls.Add(infoPanel);
+        root.Controls.Add(infoPanel, 0, 2);
+
+        var messagesPanel = new Panel
+        {
+            Dock = DockStyle.Fill,
+            Padding = new Padding(24, 10, 24, 24),
+            BackColor = Color.FromArgb(247, 250, 252)
+        };
+
+        var messagesTitle = new Label
+        {
+            Text = "Thông báo từ server",
+            Dock = DockStyle.Top,
+            Height = 34,
+            ForeColor = ink,
+            Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleLeft
+        };
 
         txtMessages = new TextBox
         {
             Dock = DockStyle.Fill,
+            BorderStyle = BorderStyle.FixedSingle,
+            BackColor = Color.FromArgb(15, 23, 42),
+            ForeColor = Color.FromArgb(226, 232, 240),
             Multiline = true,
             ReadOnly = true,
             ScrollBars = ScrollBars.Vertical,
-            Font = new Font("Consolas", 10F)
+            Font = new Font("Consolas", 10.5F)
         };
-        Controls.Add(txtMessages);
+        messagesPanel.Controls.Add(txtMessages);
+        messagesPanel.Controls.Add(messagesTitle);
+        root.Controls.Add(messagesPanel, 0, 3);
 
         _cooldownTimer = new System.Windows.Forms.Timer { Interval = 1000 };
         _cooldownTimer.Tick += (_, _) => TickCooldown();
@@ -138,10 +236,35 @@ public partial class Form1 : Form
             Text = text,
             AutoSize = false,
             Dock = DockStyle.Fill,
-            BorderStyle = BorderStyle.FixedSingle,
-            Padding = new Padding(10),
+            BackColor = Color.White,
+            ForeColor = Color.FromArgb(15, 23, 42),
+            Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold),
+            Margin = new Padding(0, 0, 12, 12),
+            Padding = new Padding(16, 10, 16, 10),
             TextAlign = ContentAlignment.MiddleLeft
         };
+    }
+
+    private static Label CreateFieldLabel(string text, int leftMargin = 0, int topMargin = 8)
+    {
+        return new Label
+        {
+            Text = text,
+            AutoSize = true,
+            ForeColor = Color.FromArgb(71, 85, 105),
+            Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
+            Margin = new Padding(leftMargin, topMargin, 8, 0)
+        };
+    }
+
+    private static void StyleButton(Button button, Color backColor, Color foreColor)
+    {
+        button.FlatStyle = FlatStyle.Flat;
+        button.FlatAppearance.BorderSize = 0;
+        button.BackColor = backColor;
+        button.ForeColor = foreColor;
+        button.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+        button.Cursor = Cursors.Hand;
     }
 
     private async Task ConnectAsync()
@@ -164,6 +287,7 @@ public partial class Form1 : Form
             _clientCts = new CancellationTokenSource();
             _tcpClient = new TcpClient();
             await _tcpClient.ConnectAsync(txtHost.Text.Trim(), (int)nudPort.Value, _clientCts.Token);
+            _tcpClient.NoDelay = true;
             _writer = new StreamWriter(_tcpClient.GetStream(), new UTF8Encoding(false)) { AutoFlush = true };
             _connected = true;
 
@@ -203,7 +327,7 @@ public partial class Form1 : Form
                 var message = JsonSerializer.Deserialize<ServerMessage>(line);
                 if (message is not null)
                 {
-                    BeginInvoke(() => HandleServerMessage(message));
+                    RunOnUi(() => HandleServerMessage(message));
                 }
             }
         }
@@ -212,11 +336,11 @@ public partial class Form1 : Form
         }
         catch (Exception ex)
         {
-            BeginInvoke(() => AppendMessage($"Mất kết nối: {ex.Message}"));
+            RunOnUi(() => AppendMessage($"Mất kết nối: {ex.Message}"));
         }
         finally
         {
-            BeginInvoke(Disconnect);
+            RunOnUi(Disconnect);
         }
     }
 
@@ -341,6 +465,23 @@ public partial class Form1 : Form
         var line = $"[{DateTime.Now:HH:mm:ss}] {message}";
         _serverHistory.AppendLine(line);
         txtMessages.AppendText(line + Environment.NewLine);
+    }
+
+    private void RunOnUi(Action action)
+    {
+        if (!IsHandleCreated)
+        {
+            return;
+        }
+
+        if (InvokeRequired)
+        {
+            BeginInvoke(action);
+        }
+        else
+        {
+            action();
+        }
     }
 
     private void SaveHistory(string serverHistory)

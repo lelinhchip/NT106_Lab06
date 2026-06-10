@@ -16,6 +16,8 @@
   - nếu vẫn hòa, điểm cao hơn.
 - Khi kết thúc, client lưu lịch sử server vào `history.txt` trong thư mục chạy chương trình.
 - Server có xử lý gửi lịch sử lên `https://ctxt.io/new` theo dạng best-effort và ghi kết quả vào lịch sử.
+- Server thông báo người thắng chung cuộc theo tiêu chí: số lượt đúng nhiều nhất, nếu hòa thì số lần sai ít nhất, nếu vẫn hòa thì điểm cao hơn.
+- Server tính điểm cho từng người chơi: đoán đúng cộng 10 điểm, đoán sai hoặc ngoài phạm vi trừ 1 điểm.
 
 ## Cách chạy
 

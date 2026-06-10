@@ -13,6 +13,8 @@ public partial class Form1 : Form
     private readonly Dictionary<string, PlayerStats> _stats = new(StringComparer.OrdinalIgnoreCase);
     private readonly Random _random = new();
     private readonly StringBuilder _history = new();
+    private const int CorrectGuessScore = 10;
+    private const int WrongGuessPenalty = 1;
 
     private TcpListener? _listener;
     private CancellationTokenSource? _serverCts;
@@ -44,45 +46,111 @@ public partial class Form1 : Form
     {
         Text = "Server - Game đoán số";
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(900, 620);
+        MinimumSize = new Size(980, 680);
+        ClientSize = new Size(980, 680);
         Font = new Font("Segoe UI", 10F);
+        BackColor = Color.FromArgb(244, 247, 251);
+
+        var accent = Color.FromArgb(37, 99, 235);
+        var danger = Color.FromArgb(220, 38, 38);
+        var ink = Color.FromArgb(15, 23, 42);
+        var muted = Color.FromArgb(100, 116, 139);
+
+        Controls.Clear();
+        var root = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 4,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty,
+            BackColor = BackColor
+        };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 104F));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 82F));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 154F));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        Controls.Add(root);
+
+        var headerPanel = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Color.FromArgb(15, 23, 42),
+            Padding = new Padding(24, 14, 24, 14)
+        };
+
+        var title = new Label
+        {
+            Text = "SERVER ĐOÁN SỐ",
+            Dock = DockStyle.Top,
+            Height = 44,
+            ForeColor = Color.White,
+            Font = new Font("Segoe UI Semibold", 17F, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+
+        var subtitle = new Label
+        {
+            Text = "Quản lý lượt chơi, người tham gia và lịch sử dự đoán theo thời gian thực",
+            Dock = DockStyle.Fill,
+            ForeColor = Color.FromArgb(203, 213, 225),
+            Font = new Font("Segoe UI", 10F),
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+        headerPanel.Controls.Add(subtitle);
+        headerPanel.Controls.Add(title);
+        root.Controls.Add(headerPanel, 0, 0);
 
         var topPanel = new FlowLayoutPanel
         {
-            Dock = DockStyle.Top,
-            Height = 58,
-            Padding = new Padding(12),
+            Dock = DockStyle.Fill,
+            Padding = new Padding(24, 18, 24, 14),
             FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false
+            WrapContents = false,
+            BackColor = Color.White
         };
 
-        topPanel.Controls.Add(new Label { Text = "Port", AutoSize = true, Padding = new Padding(0, 7, 4, 0) });
-        nudPort = new NumericUpDown { Minimum = 1024, Maximum = 65535, Value = 5000, Width = 90 };
+        topPanel.Controls.Add(CreateFieldLabel("Port"));
+        nudPort = new NumericUpDown { Minimum = 1024, Maximum = 65535, Value = 5000, Width = 108, Height = 34 };
         topPanel.Controls.Add(nudPort);
 
-        topPanel.Controls.Add(new Label { Text = "Số lượt", AutoSize = true, Padding = new Padding(18, 7, 4, 0) });
-        nudRounds = new NumericUpDown { Minimum = 5, Maximum = 50, Value = 5, Width = 70 };
+        topPanel.Controls.Add(CreateFieldLabel("Số lượt", 22));
+        nudRounds = new NumericUpDown { Minimum = 5, Maximum = 50, Value = 5, Width = 86, Height = 34 };
         topPanel.Controls.Add(nudRounds);
 
-        btnStart = new Button { Text = "Bắt đầu", Width = 100, Height = 32, Margin = new Padding(18, 0, 4, 0) };
+        btnStart = new Button { Text = "Bắt đầu", Width = 120, Height = 38, Margin = new Padding(24, 0, 6, 0) };
+        StyleButton(btnStart, accent, Color.White);
         btnStart.Click += async (_, _) => await StartServerAsync();
         topPanel.Controls.Add(btnStart);
 
-        btnStop = new Button { Text = "Dừng", Width = 100, Height = 32, Enabled = false };
+        btnStop = new Button { Text = "Dừng", Width = 105, Height = 38, Enabled = false, Margin = new Padding(4, 0, 6, 0) };
+        StyleButton(btnStop, danger, Color.White);
         btnStop.Click += (_, _) => StopServer();
         topPanel.Controls.Add(btnStop);
 
-        lblStatus = new Label { Text = "Chưa chạy", AutoSize = true, Padding = new Padding(18, 7, 0, 0) };
+        lblStatus = new Label
+        {
+            Text = "Chưa chạy",
+            AutoSize = false,
+            Width = 180,
+            Height = 38,
+            Margin = new Padding(18, 0, 0, 0),
+            BackColor = Color.FromArgb(241, 245, 249),
+            ForeColor = muted,
+            Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleCenter
+        };
         topPanel.Controls.Add(lblStatus);
-        Controls.Add(topPanel);
+        root.Controls.Add(topPanel, 0, 1);
 
         var infoPanel = new TableLayoutPanel
         {
-            Dock = DockStyle.Top,
-            Height = 115,
-            Padding = new Padding(12),
+            Dock = DockStyle.Fill,
+            Padding = new Padding(24, 18, 24, 14),
             ColumnCount = 2,
-            RowCount = 2
+            RowCount = 2,
+            BackColor = Color.FromArgb(244, 247, 251)
         };
         infoPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         infoPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
@@ -97,17 +165,39 @@ public partial class Form1 : Form
         infoPanel.Controls.Add(lblRange, 1, 0);
         infoPanel.Controls.Add(lblPlayers, 0, 1);
         infoPanel.Controls.Add(lblRound, 1, 1);
-        Controls.Add(infoPanel);
+        root.Controls.Add(infoPanel, 0, 2);
+
+        var historyPanel = new Panel
+        {
+            Dock = DockStyle.Fill,
+            Padding = new Padding(24, 10, 24, 24),
+            BackColor = Color.FromArgb(244, 247, 251)
+        };
+
+        var historyTitle = new Label
+        {
+            Text = "Lịch sử trò chơi",
+            Dock = DockStyle.Top,
+            Height = 34,
+            ForeColor = ink,
+            Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleLeft
+        };
 
         txtHistory = new TextBox
         {
             Dock = DockStyle.Fill,
+            BorderStyle = BorderStyle.FixedSingle,
+            BackColor = Color.FromArgb(15, 23, 42),
+            ForeColor = Color.FromArgb(226, 232, 240),
             Multiline = true,
             ReadOnly = true,
             ScrollBars = ScrollBars.Vertical,
-            Font = new Font("Consolas", 10F)
+            Font = new Font("Consolas", 10.5F)
         };
-        Controls.Add(txtHistory);
+        historyPanel.Controls.Add(txtHistory);
+        historyPanel.Controls.Add(historyTitle);
+        root.Controls.Add(historyPanel, 0, 3);
     }
 
     private static Label CreateInfoLabel(string text)
@@ -117,10 +207,35 @@ public partial class Form1 : Form
             Text = text,
             AutoSize = false,
             Dock = DockStyle.Fill,
-            BorderStyle = BorderStyle.FixedSingle,
-            Padding = new Padding(10),
+            BackColor = Color.White,
+            ForeColor = Color.FromArgb(15, 23, 42),
+            Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold),
+            Margin = new Padding(0, 0, 12, 12),
+            Padding = new Padding(16, 10, 16, 10),
             TextAlign = ContentAlignment.MiddleLeft
         };
+    }
+
+    private static Label CreateFieldLabel(string text, int leftMargin = 0)
+    {
+        return new Label
+        {
+            Text = text,
+            AutoSize = true,
+            ForeColor = Color.FromArgb(71, 85, 105),
+            Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
+            Margin = new Padding(leftMargin, 8, 8, 0)
+        };
+    }
+
+    private static void StyleButton(Button button, Color backColor, Color foreColor)
+    {
+        button.FlatStyle = FlatStyle.Flat;
+        button.FlatAppearance.BorderSize = 0;
+        button.BackColor = backColor;
+        button.ForeColor = foreColor;
+        button.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+        button.Cursor = Cursors.Hand;
     }
 
     private async Task StartServerAsync()
@@ -152,6 +267,7 @@ public partial class Form1 : Form
             while (!_serverCts.IsCancellationRequested)
             {
                 var tcpClient = await _listener.AcceptTcpClientAsync(_serverCts.Token);
+                tcpClient.NoDelay = true;
                 _ = Task.Run(() => HandleClientAsync(tcpClient, _serverCts.Token));
             }
         }
@@ -257,23 +373,23 @@ public partial class Form1 : Form
             if (guess.Value <= _rangeMin || guess.Value >= _rangeMax)
             {
                 stats.WrongGuesses++;
-                stats.Score -= 1;
-                response = $"{playerName} đoán {guess}, ngoài phạm vi ({_rangeMin}, {_rangeMax}).";
+                stats.Score -= WrongGuessPenalty;
+                response = $"{playerName} đoán {guess}, ngoài phạm vi ({_rangeMin}, {_rangeMax}). Sai: {stats.WrongGuesses}, điểm: {stats.Score}.";
             }
             else if (guess.Value == _secretNumber)
             {
                 _roundSolved = true;
                 stats.Wins++;
-                stats.Score += 10;
-                response = $"{playerName} đoán đúng số {_secretNumber} và thắng lượt {_round}.";
+                stats.Score += CorrectGuessScore;
+                response = $"{playerName} đoán đúng số {_secretNumber} và thắng lượt {_round}. Đúng: {stats.Wins}, sai: {stats.WrongGuesses}, điểm: {stats.Score}.";
                 winMessage = CreateStateMessage(response, "winner", playerName);
             }
             else
             {
                 stats.WrongGuesses++;
-                stats.Score -= 1;
+                stats.Score -= WrongGuessPenalty;
                 var hint = guess.Value < _secretNumber ? "nhỏ hơn" : "lớn hơn";
-                response = $"{playerName} đoán {guess}, {hint} số cần tìm.";
+                response = $"{playerName} đoán {guess}, {hint} số cần tìm. Sai: {stats.WrongGuesses}, điểm: {stats.Score}.";
             }
         }
 
@@ -318,7 +434,13 @@ public partial class Form1 : Form
     private async Task EndGameAsync()
     {
         var champion = GetChampionText();
+        var scoreboard = GetScoreboardText();
         AddHistory($"Game ended. {champion}");
+        AddHistory("Final scoreboard:");
+        foreach (var line in scoreboard.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries))
+        {
+            AddHistory(line);
+        }
 
         var uploadResult = await UploadHistoryAsync(_history.ToString());
         if (uploadResult.Length > 0)
@@ -329,7 +451,7 @@ public partial class Form1 : Form
         await BroadcastAsync(new ServerMessage
         {
             Type = "gameover",
-            Text = $"Trò chơi kết thúc. {champion}",
+            Text = $"Trò chơi kết thúc.{Environment.NewLine}{champion}{Environment.NewLine}{scoreboard}",
             Min = _rangeMin,
             Max = _rangeMax,
             Round = _round,
@@ -358,6 +480,26 @@ public partial class Form1 : Form
                 .First();
 
             return $"Thắng chung cuộc: {champion.Key} (đúng {champion.Value.Wins}, sai {champion.Value.WrongGuesses}, điểm {champion.Value.Score}).";
+        }
+    }
+
+    private string GetScoreboardText()
+    {
+        lock (_syncRoot)
+        {
+            if (_stats.Count == 0)
+            {
+                return "Bảng điểm: chưa có người chơi.";
+            }
+
+            var lines = _stats
+                .OrderByDescending(item => item.Value.Wins)
+                .ThenBy(item => item.Value.WrongGuesses)
+                .ThenByDescending(item => item.Value.Score)
+                .Select((item, index) =>
+                    $"{index + 1}. {item.Key}: đúng {item.Value.Wins}, sai {item.Value.WrongGuesses}, điểm {item.Value.Score}");
+
+            return "Bảng xếp hạng chung cuộc:" + Environment.NewLine + string.Join(Environment.NewLine, lines);
         }
     }
 
@@ -395,7 +537,7 @@ public partial class Form1 : Form
                 MaxRounds = _maxRounds,
                 Players = _clients.Count,
                 Winner = winner,
-                History = _history.ToString()
+                History = ""
             };
         }
     }
@@ -463,10 +605,17 @@ public partial class Form1 : Form
 
         if (IsHandleCreated)
         {
-            BeginInvoke(() =>
+            if (InvokeRequired)
+            {
+                BeginInvoke(() =>
+                {
+                    txtHistory.AppendText(line + Environment.NewLine);
+                });
+            }
+            else
             {
                 txtHistory.AppendText(line + Environment.NewLine);
-            });
+            }
         }
     }
 
@@ -477,7 +626,7 @@ public partial class Form1 : Form
             return;
         }
 
-        BeginInvoke(() =>
+        void UpdateLabels()
         {
             lock (_syncRoot)
             {
@@ -486,7 +635,16 @@ public partial class Form1 : Form
                 lblPlayers.Text = $"Người chơi: {_clients.Count}";
                 lblRound.Text = $"Lượt chơi: {_round}/{_maxRounds}";
             }
-        });
+        }
+
+        if (InvokeRequired)
+        {
+            BeginInvoke(UpdateLabels);
+        }
+        else
+        {
+            UpdateLabels();
+        }
     }
 
     private void StopServer()
@@ -551,5 +709,10 @@ public partial class Form1 : Form
         public int Players { get; set; }
         public string? Winner { get; set; }
         public string History { get; set; } = "";
+    }
+
+    private void Form1_Load(object sender, EventArgs e)
+    {
+
     }
 }
