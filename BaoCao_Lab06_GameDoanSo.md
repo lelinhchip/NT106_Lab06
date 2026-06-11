@@ -445,12 +445,13 @@ Kết quả mong đợi:
 - Có tính năng tự động chơi.
 - Có tính điểm và xếp hạng chung cuộc.
 - Có lưu lịch sử trò chơi.
+- Giao diện được thiết kế bằng code (Programmatic UI) sử dụng các Layout Panel (TableLayoutPanel, FlowLayoutPanel) nên có khả năng tự động co giãn (responsive) và tương thích cực tốt với mọi kích thước cửa sổ, khắc phục được nhược điểm vỡ bố cục thường gặp khi kéo thả cố định tọa độ bằng Toolbox.
 
 Hạn chế:
 
 - Chương trình dùng TCP trực tiếp nên khi client ở xa khác mạng cần cấu hình mạng, port forwarding hoặc VPN.
 - Tính năng upload phụ thuộc vào kết nối Internet và độ ổn định của API (hiện đang dùng `dpaste.com`).
-- Giao diện được tạo bằng code C# trực tiếp thay vì kéo thả Toolbox, nên khó chỉnh sửa trực quan bằng Designer.
+- Giao diện được xây dựng hoàn toàn bằng code (Programmatic UI) nhằm mục đích tìm hiểu sâu cách hoạt động của các Control trong WinForms, tuy nhiên điều này làm cho việc tinh chỉnh bố cục (layout) mất nhiều thời gian hơn so với thao tác kéo thả thông thường trên Designer.
 
 ## 13. Khó khăn gặp phải và hướng giải quyết
 
