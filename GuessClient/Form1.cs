@@ -378,8 +378,9 @@ public partial class Form1 : Form
         else if (message.Type == "gameover")
         {
             SaveHistory(message.History);
-            AppendMessage("Đã lưu lịch sử vào history.txt. Chương trình sẽ đóng.");
-            Task.Delay(2000).ContinueWith(_ => BeginInvoke(Close));
+            AppendMessage($"Đã lưu lịch sử vào history_{txtName.Text.Trim()}.txt.");
+            AppendMessage("Trò chơi kết thúc, bạn có thể xem lại kết quả ở trên hoặc ngắt kết nối.");
+            Disconnect();
         }
     }
 
@@ -487,7 +488,8 @@ public partial class Form1 : Form
     private void SaveHistory(string serverHistory)
     {
         var content = string.IsNullOrWhiteSpace(serverHistory) ? _serverHistory.ToString() : serverHistory;
-        var path = Path.Combine(AppContext.BaseDirectory, "history.txt");
+        var playerName = txtName.Text.Trim();
+        var path = Path.Combine(AppContext.BaseDirectory, $"history_{playerName}.txt");
         File.WriteAllText(path, content, Encoding.UTF8);
     }
 

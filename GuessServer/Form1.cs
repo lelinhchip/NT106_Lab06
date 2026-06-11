@@ -451,7 +451,7 @@ public partial class Form1 : Form
         await BroadcastAsync(new ServerMessage
         {
             Type = "gameover",
-            Text = $"Trò chơi kết thúc.{Environment.NewLine}{champion}{Environment.NewLine}{scoreboard}",
+            Text = $"Trò chơi kết thúc.{Environment.NewLine}{champion}{Environment.NewLine}{scoreboard}{Environment.NewLine}{uploadResult}",
             Min = _rangeMin,
             Max = _rangeMax,
             Round = _round,
@@ -460,8 +460,7 @@ public partial class Form1 : Form
             History = _history.ToString()
         });
 
-        await Task.Delay(2000);
-        BeginInvoke(Close);
+        BeginInvoke(StopServer);
     }
 
     private string GetChampionText()
@@ -512,14 +511,17 @@ public partial class Form1 : Form
             {
                 ["content"] = history
             });
-            var response = await http.PostAsync("https://ctxt.io/new", content);
-            return response.IsSuccessStatusCode
-                ? $"History uploaded to ctxt.io: {response.RequestMessage?.RequestUri}"
-                : $"Could not upload history to ctxt.io: HTTP {(int)response.StatusCode}.";
+            var response = await http.PostAsync("https://dpaste.com/api/v2/", content);
+            if (response.IsSuccessStatusCode)
+            {
+                var url = await response.Content.ReadAsStringAsync();
+                return $"History uploaded: {url.Trim()}";
+            }
+            return $"Could not upload history: HTTP {(int)response.StatusCode}.";
         }
         catch (Exception ex)
         {
-            return $"Could not upload history to ctxt.io: {ex.Message}";
+            return $"Could not upload history: {ex.Message}";
         }
     }
 
